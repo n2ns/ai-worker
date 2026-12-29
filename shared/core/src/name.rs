@@ -1,6 +1,6 @@
 //! What the user calls him, and how it can come out of the recognizer.
 //!
-//! The recognizer writes a name as whatever sounds like it: 老刘 or 老6 for 老六, 露cy or 露西 for Lucy.
+//! The recognizer may transcribe a name using homophones, digits or a mix of scripts.
 //! So names are compared by their sound. Chinese characters become pinyin without tones, and both this and
 //! other words become letters that stand for about the same sounds.
 
@@ -13,19 +13,19 @@ pub const USUAL: &str = "老六";
 /// How different the letters of a call may be from those of the name, in half letters per letter. This is
 /// for calls that come out in letters.
 const LIMIT: f32 = 0.3;
-/// The same for those in Chinese characters. A name of two characters has to sound the same in each, or
-/// 老李 and 老了 would call 老六.
+/// For two-character Chinese names, both syllables must match closely enough
+/// to avoid mistaking "Lao Li" for "Lao Liu".
 const CHINESE_LIMIT: f32 = 0.2;
-/// How much of a sound a name needs so that other voices do not turn it into another word, as they do
-/// with 阿花 and 丫丫. A consonant counts twice, as in `alone`.
+/// Require enough distinct sounds to avoid false matches for names like "Ah Hua"
+/// and "Ya Ya". Each consonant counts twice, as in `alone`.
 const SHORTEST: f32 = 6.0;
 /// The most letters of a name that can be called twice in one go.
 const LONGEST: usize = 18;
 /// Characters with several readings do not make more names than this.
 const READINGS: usize = 8;
 
-/// The other readings that people do use. The list of `pinyin` has many more, such as hao for 妞, which
-/// would let 好好 call 妞妞.
+/// Keep only common alternative pronunciations. Allowing the rare reading "hao"
+/// for "niu" would let "hao hao" trigger a name pronounced "niu niu".
 const OTHERS: &str = "行hang 乐yue 长chang 重chong 朝zhao 曾zeng 单shan 还huan 觉jiao 藏zang 弹tan 参shen 都du \
 陆liu 大dai 查zha 仇qiu 翟zhai 盛cheng 奇ji 便pian 调tiao 传zhuan 角jue 降xiang 校jiao 茜xi 露lou 模mu 血xie 宿xiu 似shi";
 
@@ -148,7 +148,7 @@ impl Name {
                 row.add(&unit.sounds);
                 let cost = row.cost(sound.len());
                 let near = cost <= self.limit(chinese, sound.len());
-                // Each character is a syllable, so 笑脸 is no 小月亮.
+                // Chinese names must have the same syllable count, one syllable per character.
                 let fits = !(chinese && self.chinese) || count == self.text.chars().count();
                 if near && fits && best.is_none_or(|(least, _)| cost < least) {
                     best = Some((cost, unit.end));
@@ -200,8 +200,8 @@ impl Name {
         })
     }
 
-    /// Looser phonetic match used only for a short prefix before a trailing stop phrase while he
-    /// was speaking (e.g. 小六 before 别说了), never for waking him.
+    /// Allow a looser match for a short name before a stop request during speech.
+    /// Wake-up detection uses the stricter match.
     pub fn resembles(&self, text: &str) -> bool {
         let text = skip_marks(text);
         if text.is_empty() {
@@ -232,7 +232,7 @@ pub enum Meant {
     Perhaps,
 }
 
-/// The one of `names` that sounds most like `said`, if there is only one: 阿呆 for 阿大.
+/// Return the closest phonetic match for `said` among `names` only if it is unique.
 pub fn nearest<'a>(said: &str, names: impl Iterator<Item = &'a str>) -> Option<(&'a str, Meant)> {
     /// One letter of three may be another, as in da for dai.
     const SURE: f32 = 0.34;
@@ -272,12 +272,12 @@ fn distance(said: &str, name: &str) -> f32 {
         if heard.len() != meant.len() {
             return f32::MAX;
         }
-        // 十号 is not 四号, however much they sound alike.
+        // Similar pronunciations must not make number ten match number four.
         let number = |c: &char| "一二三四五六七八九十".contains(*c) || c.is_ascii_digit();
         if !said.chars().filter(number).eq(name.chars().filter(number)) {
             return f32::MAX;
         }
-        // The one that differs most, because 一号 and 小号 have a lot in common.
+        // Use the largest syllable difference so a shared suffix cannot hide a mismatch.
         let pairs = heard.iter().zip(&meant);
         return pairs
             .map(|(heard, meant)| between(&heard.sounds, &meant.sounds))
@@ -361,7 +361,7 @@ fn alone(letter: u8) -> f32 {
 }
 
 fn instead(heard: u8, letter: u8) -> f32 {
-    // Those of pinyin with those that other languages have instead, as in 露西 for Lucy.
+    // Allow similar consonants across languages, as in the pinyin "Lu Xi" for "Lucy".
     const TWINS: [&[u8]; 3] = [b"sx", b"cq", b"jz"];
     const ALIKE: [&[u8]; 9] = [
         b"scjzxq", b"nm", b"nl", b"lr", b"hf", b"bp", b"dt", b"gkc", b"gj",
@@ -658,7 +658,7 @@ mod tests {
             assert_eq!(why(text), Unfit::Common, "{text}");
         }
         assert_eq!(Name::new("  Mr  Black ").unwrap().text(), "Mr Black");
-        // 王 has a rare reading that would be too short.
+        // A rare pronunciation of the surname Wang would fall below the length threshold.
         assert!(Name::new("老王").is_ok());
     }
 }

@@ -656,7 +656,7 @@ fn reject_legacy_wmp(command: &str) -> Option<&'static str> {
 
 /// Remove Windows "Recent" shortcut entries (`Microsoft\Windows\Recent`) from command output
 /// unless the command itself explicitly asked about `Recent`. Handles both plain path lines and
-/// PowerShell `Get-ChildItem` grouped `Directory:` / `目录:` blocks.
+/// PowerShell `Get-ChildItem` blocks with English or Chinese directory headers.
 fn drop_recent_shortcuts(command: &str, output: &str) -> (String, bool) {
     if command
         .replace('\\', "/")

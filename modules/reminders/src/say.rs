@@ -99,7 +99,7 @@ const WEEKDAYS: [Weekday; 5] = [
 ];
 const WEEKENDS: [Weekday; 2] = [Weekday::Sat, Weekday::Sun];
 
-/// Spoken recurrence prefix for weekly reminders, such as 每个工作日, 每周一, or 每周二和周四.
+/// Spoken recurrence prefix, such as "every workday" or "every Tuesday and Thursday".
 pub fn weekly(days: &[Weekday]) -> String {
     if days == WEEKDAYS {
         return "每个工作日".into();

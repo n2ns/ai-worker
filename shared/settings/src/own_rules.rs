@@ -1,4 +1,4 @@
-//! The rules that the user has written for 老六, in a file of their own that he can also edit elsewhere.
+//! User instructions for Mr Six live in a separate file that the user can edit directly.
 //! What is in it never goes to the log.
 
 use crate::{Config, Error, create_beside, without_mark};

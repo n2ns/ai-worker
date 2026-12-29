@@ -22,8 +22,8 @@ pub type Error = Box<dyn std::error::Error + Send + Sync>;
 /// in his sleep, what is in tasks, and errors that can quote such things.
 pub const SPEECH: &str = "speech";
 
-/// The log target of the conversation: what the user says to 老六 or types, and what he answers. It
-/// may be written to a file only if the user wants that.
+/// Log target for spoken and typed messages to Mr Six and the replies. Write these messages
+/// to a file only with the user's consent.
 pub const CHAT: &str = "chat";
 
 /// How to log what took this long: a warning if that is too slow. Never log the words of the user with
@@ -231,7 +231,7 @@ pub trait Worker: Send + Sync {
         Err("this helper gets no messages".into())
     }
 
-    /// Whether it could begin a task now. While it cannot, 老六 does not offer to do any.
+    /// Whether a task can start now. Mr Six only offers to run tasks when this is true.
     fn ready(&self) -> bool {
         true
     }

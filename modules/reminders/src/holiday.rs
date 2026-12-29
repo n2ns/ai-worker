@@ -24,8 +24,8 @@ pub enum Holiday {
 }
 use Holiday::*;
 
-/// The longer ones first, because they can begin with a shorter one. 五一, 六一 and 十一 are not here: they can
-/// be a part of a number.
+/// Match longer names before their prefixes. Handle numeric names for May Day,
+/// Children's Day and National Day separately because they can occur inside numbers.
 pub const NAMES: [(&str, Holiday); 33] = [
     ("元旦节", NewYear),
     ("元旦", NewYear),
@@ -107,7 +107,7 @@ impl Holiday {
         }
     }
 
-    /// In the last months, 今年 can mean the lunar year, which ends or has begun with these.
+    /// Near Lunar New Year, "this year" can refer to the lunar year for these holidays.
     pub fn is_around_the_lunar_new_year(self) -> bool {
         matches!(self, NewYearsEve | Spring | Lantern)
     }

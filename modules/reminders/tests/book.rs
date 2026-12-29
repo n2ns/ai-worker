@@ -512,7 +512,7 @@ fn midnight_belongs_to_the_evening_before() {
 #[test]
 fn sets_and_changes_weekdays_and_calendar_dates() {
     let test = Test::new("dates");
-    // 2026-12-27 is Sunday, so 下周一 is tomorrow 2026-12-28.
+    // December 27, 2026 is a Sunday, so "next Monday" means tomorrow, December 28.
     let words = test.remind("下周一早上九点", "交周报");
     assert_eq!(words, "好，明天上午九点提醒你：交周报。");
 

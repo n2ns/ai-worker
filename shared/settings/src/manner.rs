@@ -1,4 +1,4 @@
-//! How much 老六 says, and when he keeps his voice down.
+//! How much Mr Six says and when to keep quiet.
 
 use serde::{Deserialize, Serialize};
 

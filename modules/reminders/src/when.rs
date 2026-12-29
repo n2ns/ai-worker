@@ -17,7 +17,7 @@ pub const UNCLEAR: &str = "时间我没听明白，你再说一遍，要几点�
 const MISHEARD: &str = "时间我没听准，你再说一遍，要几点，或者多久以后？";
 const UNSUPPORTED: &str = "我现在只会定多久以后、具体哪天几点（比如明天、下周一、3月5号、中秋节），还有每天、每个工作日或每周几几点，这种说法还不会。你换个说法？";
 const TOO_LONG: &str = "这也太久了，最多定七天以后。";
-/// 提前十分钟 or 八点前 need another time or a guess.
+/// Phrases like "ten minutes early" and "before eight" leave the exact time unclear.
 pub const EXACTLY: &str = "直接说几点，或者多久以后：具体什么时候提醒？";
 const WHICH_DAY: &str = "你说的是哪一天？";
 const WHAT_TIME: &str = "具体几点提醒你？";
@@ -231,11 +231,11 @@ fn hour_in(part: Part, hour: u32) -> Option<(u32, bool)> {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum WeekScope {
-    /// 这周、这个周、本周、这星期、这礼拜
+    /// A weekday explicitly tied to this week.
     This,
-    /// 下周、下个周、下星期、下礼拜
+    /// A weekday explicitly tied to next week.
     Next,
-    /// Unqualified: 周一、星期三、礼拜天
+    /// A weekday with no week specified.
     Plain,
 }
 
@@ -271,7 +271,7 @@ impl Which {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Clock {
     which: Option<Which>,
-    /// Optional second date token in the same phrase (e.g. 明天周一), checked for consistency.
+    /// Check a second date in the same phrase, such as "tomorrow, Monday", for consistency.
     also: Option<Which>,
     part: Option<Part>,
     hour: u32,
@@ -294,15 +294,15 @@ enum Token {
     Time(u32, u32),
     Wait(i64),
     Shift(i64),
-    /// Another way to name a day, such as 周一 or 三天后.
+    /// Another expression for a day, such as "Monday" or "in three days".
     Date,
-    /// The same, but a weekday can belong to it, such as 下下周.
+    /// A week expression that can take a weekday, such as "the week after next".
     Week,
-    /// It changes the meaning of a time beside it, such as 差.
+    /// A modifier that affects an adjacent time, as in "ten to eight".
     Odd,
-    /// Such as 前. The time it is about can stand further away.
+    /// A modifier like "before" can refer to a time several words away.
     Before,
-    /// It can stand within a time, such as 的.
+    /// A linking particle inside a time expression.
     Glue,
     Other,
 }
@@ -380,7 +380,7 @@ impl Words {
         found
     }
 
-    /// A number below 100 000. None for a vague one, such as 五六.
+    /// Parse a number below 100,000. Return `None` for a vague quantity like "five or six".
     fn number(&mut self) -> Option<u32> {
         self.attempt(|words| {
             let rest = &words.0[words.1..];
@@ -391,7 +391,7 @@ impl Words {
                 return (digits <= 5).then(|| number.parse().ok()).flatten();
             }
             let (mut total, mut last, mut count) = (0, None, 0);
-            // After 一百, a digit without 零 means tens.
+            // In spoken Chinese, a digit after "one hundred" denotes tens unless a zero intervenes.
             let mut open = false;
             for c in rest {
                 let digit = "零一二三四五六七八九".chars().position(|known| known == *c);
@@ -421,7 +421,7 @@ impl Words {
         })
     }
 
-    /// Such as 一个半小时, 1.5 小时 or 五分钟.
+    /// A duration, such as "an hour and a half", "1.5 hours" or "five minutes".
     fn duration(&mut self) -> Option<i64> {
         self.attempt(|words| {
             let hours = words.attempt(|words| {
@@ -447,7 +447,7 @@ impl Words {
                 if words.take("刻钟") {
                     return Some(count * 15 * MINUTE);
                 }
-                // 三点五分 is a time of day.
+                // In Chinese, 3:05 and a duration of 3.5 minutes share a spoken prefix.
                 let early = words.take(".5")
                     || words
                         .attempt(|words| {
@@ -473,7 +473,7 @@ impl Words {
         })
     }
 
-    /// Such as 八点半 or 20:00.
+    /// A time of day, such as "half past eight" or "20:00".
     fn time(&mut self) -> Option<(u32, u32)> {
         self.attempt(|words| {
             let hour = words.number()?;
@@ -498,7 +498,7 @@ impl Words {
         })
     }
 
-    /// Not the number in 八点一起 or 三点两个人.
+    /// Exclude digits that start the next word or count people and objects after the hour.
     fn minute(&mut self) -> Option<u32> {
         let zero = matches!(self.peek(), Some('零' | '〇' | '0'));
         let minute = self.number()?;
@@ -511,7 +511,7 @@ impl Words {
         self.one(&PARTS)
     }
 
-    /// The week once more, as in 下周周三 or 下周的周三.
+    /// Allow a second Chinese week marker before the weekday in "Wednesday of next week".
     fn again(&mut self, week: &[&str]) {
         self.attempt(|words| {
             words.take("的");
@@ -519,7 +519,7 @@ impl Words {
         });
     }
 
-    /// A one-shot weekday such as 这周一, 下星期三, 礼拜天, 周五.
+    /// A one-time weekday reference, such as "this Monday", "next Wednesday" or "Friday".
     fn weekday(&mut self) -> Option<Which> {
         const WEEK: [&str; 3] = ["星期", "礼拜", "周"];
         const DAY: [(&str, Weekday); 15] = [
@@ -556,7 +556,7 @@ impl Words {
         })
     }
 
-    /// A calendar date such as 3月5号 or 十二月二十五日.
+    /// A calendar date, such as March 5 or December 25.
     fn month_day(&mut self) -> Option<Which> {
         self.attempt(|words| {
             let month = words.number()?;
@@ -567,13 +567,13 @@ impl Words {
         })
     }
 
-    /// A holiday such as 明年中秋节 or 元旦当天.
+    /// A holiday, such as "next year's Mid-Autumn Festival" or "New Year's Day".
     fn holiday(&mut self, last: Option<Token>) -> Option<Which> {
         self.attempt(|words| {
             let year = words.one(&[("今年", Year::This), ("明年", Year::Next)]);
             words.take("的");
             let known = words.holiday_name(year.is_none().then_some(last).flatten())?;
-            // The same one again, as in 五一劳动节.
+            // Allow the numeric holiday name followed by its full name, as in "May 1, Labor Day".
             words.attempt(|words| (words.holiday_name(None)? == known).then_some(()));
             words.any(&["当天", "当日", "那天", "那一天", "这天", "这一天"]);
             Some(Which::Holiday(year.unwrap_or(Year::Plain), known))
@@ -584,7 +584,7 @@ impl Words {
         if let Some(known) = self.one(&holiday::NAMES) {
             return Some(known);
         }
-        // Not 十一点, 双十一, 二十五一 or 晚上十一.
+        // Exclude clock times, the Double Eleven shopping festival and parts of longer numbers.
         let before = self.1.checked_sub(1).map(|at| self.0[at]);
         if before.is_some_and(|c| is_numeral(c) || "双第初.-:".contains(c))
             || matches!(last, Some(Token::Part(_) | Token::Time(..)))
@@ -612,14 +612,14 @@ impl Words {
                 || words.any(&AFTER)
                 || words.part().is_some()
                 || words.one(&holiday::NAMES).is_some()
-                // 十一二点 is about eleven or twelve.
+                // The numerals can also mean "around eleven or twelve".
                 || (known != Holiday::National && words.time().is_some());
             words.1 = begin;
             ends.then_some(known)
         })
     }
 
-    /// A day of month without month, such as 5号 or 二十九日, excluding room/object numbers like 3号会议室.
+    /// A day without a month, such as "the fifth". Exclude labels like "meeting room 3".
     fn day_of_month(&mut self) -> Option<Which> {
         const NOT_DATE: [&str; 32] = [
             "会议室",
@@ -686,8 +686,8 @@ impl Words {
         })
     }
 
-    /// Recurring weekly or workday expressions: 每个工作日, 工作日, 每周末, 每周一, 每周二和周四,
-    /// 每周一三五, 每周一到周五, 周一到周五.
+    /// Weekly recurrences can name workdays, weekends, a single weekday,
+    /// a list of weekdays or a range such as Monday through Friday.
     fn weekly(&mut self) -> Option<Which> {
         const WEEK: [&str; 3] = ["星期", "礼拜", "周"];
         const DAY: [(&str, Weekday); 15] = [
@@ -707,7 +707,7 @@ impl Words {
             ("6", Weekday::Sat),
             ("7", Weekday::Sun),
         ];
-        // 每个工作日 / 每工作日 / 每逢工作日 / 工作日 / 每个周末 / 每周末
+        // Workdays imply repetition. Weekends need an explicit recurrence marker.
         if let Some(which) = self.attempt(|words| {
             let every = words.any(&["每逢", "每个", "每", "逢"]);
             if words.take("工作日") {
@@ -721,7 +721,7 @@ impl Words {
             return Some(which);
         }
 
-        // 每周一 / 每周二和周四 / 每周一三五 / 每周一到周五 / 周一到周五
+        // Accept weekday lists and ranges, including a range without "every".
         self.attempt(|words| {
             let every = words.any(&["每逢", "每个", "每", "逢"]);
             words.any(&WEEK).then_some(())?;
@@ -751,7 +751,7 @@ impl Words {
                         let begin = words.1;
                         let is_other = words.time().is_some()
                             || words.duration().is_some()
-                            // 每周五一早 does not name Monday.
+                            // The Chinese phrase for "early every Friday" ends in a time of day.
                             || words.part().is_some()
                             || words.month_day().is_some()
                             || words.day_of_month().is_some();
@@ -794,7 +794,7 @@ impl Words {
         })
     }
 
-    /// Unsupported date expressions such as 下下周一, 上周一, 周末, 非工作日, 三天后, or bare 5月.
+    /// Unsupported dates include last Monday, nonworking days and a month without a day.
     fn unsupported_date(&mut self) -> Option<Token> {
         const WEEK: [&str; 3] = ["星期", "礼拜", "周"];
         const DAY: [&str; 15] = [
@@ -808,8 +808,8 @@ impl Words {
                 let _ = words.any(&DAY);
                 return Some(());
             }
-            // Bare 下周 / 这周 / 本周 without a weekday is ambiguous / unsupported. In 下周周三, the
-            // weekday says its week again.
+            // Without a weekday, "this week" and "next week" are ambiguous.
+            // A weekday can repeat the week marker in Chinese.
             if words.any(&["下个", "下", "这个", "这", "本"]) && words.any(&WEEK) {
                 let begin = words.1;
                 words.again(&WEEK);
@@ -824,7 +824,7 @@ impl Words {
         let count = |words: &mut Self| {
             words.number()?;
             if words.any(&["月份", "月"]) {
-                // Only bare N月 (not N月D号/日).
+                // Reject only a month with no day.
                 let begin = words.1;
                 let has_day = words.number().is_some() && words.any(&["号", "日"]);
                 words.1 = begin;
@@ -873,7 +873,7 @@ impl Words {
             words.take("再");
             let sign = words.one(&SHIFTS)?;
             words.any(&["了", "上"]);
-            // 推迟个半小时 is half an hour.
+            // A classifier can precede "half an hour" in a snooze request.
             words.take("个");
             Some(sign * words.duration()?)
         })
@@ -898,7 +898,7 @@ impl Words {
         if self.any(&["提前", "提早"]) {
             return Token::Before;
         }
-        // 明天和后天, 周一和周三, 3月5号和3月6号, or 早上和晚上.
+        // Detect lists of relative dates, weekdays, calendar dates or times of day.
         let list = self.attempt(|words| {
             words.any(&["和", "跟", "还有", "与", "|"]).then_some(())?;
             let begin = words.1;
@@ -976,7 +976,7 @@ impl Words {
         if let Some(part) = self.part() {
             return Token::Part(part);
         }
-        // 除夕夜八点, but 除夕夜晚上八点 says it twice.
+        // "New Year's Eve" can already include the evening marker. Avoid counting it twice.
         if matches!(last, Some(Token::Which(Which::Holiday(..)))) && self.take("夜") {
             let begin = self.1;
             let again = self.part().is_some();
@@ -1029,7 +1029,7 @@ impl Words {
     }
 }
 
-/// How long to wait, such as 十分钟, if the whole text says that.
+/// Parse a delay such as "ten minutes" only if it accounts for the entire input.
 pub fn duration(text: &str) -> Option<i64> {
     let time = Words::new(text, false).after();
     time.filter(|time| (SECOND..=LONGEST).contains(time))
@@ -1040,7 +1040,7 @@ pub fn bare(text: &str) -> String {
     Words::new(text, false).0.into_iter().collect()
 }
 
-/// A weekday without its week. With another one next to it, as in 下下周周三, it is not this one.
+/// A weekday without an explicit week, such as "Wednesday" on its own.
 fn plain(day: Option<Which>) -> bool {
     matches!(day, Some(Which::Weekday(WeekScope::Plain, _)))
 }
@@ -1069,7 +1069,7 @@ fn parse(text: &str) -> Result<Parsed, String> {
                     && which.is_some_and(Which::is_one_shot)
                     && found.is_one_shot()
                 {
-                    // Redundant day phrasing like 明天周一 or 3月5号周四; verified in resolve().
+                    // Check both dates in phrases like "tomorrow, Monday" in `resolve`.
                     also = Some(found);
                     true
                 } else {
@@ -1116,7 +1116,7 @@ fn check(parsed: Parsed, said: &[String]) -> Result<Parsed, String> {
     let said: Vec<Vec<Token>> = said
         .iter()
         .map(|text| match Words::new(text, false).number() {
-            // The answer to 几点 can be only a number.
+            // A number alone can answer "What time?".
             Some(hour) if bare(text).chars().all(is_numeral) && hour <= 24 => {
                 vec![Token::Time(hour, 0)]
             }
@@ -1162,18 +1162,18 @@ fn check(parsed: Parsed, said: &[String]) -> Result<Parsed, String> {
     }
     let (hour, minute) = match tokens[found] {
         Token::Time(hour, minute) => (hour, minute),
-        // 中午 alone.
+        // "Noon" without an explicit hour.
         _ => (12, 0),
     };
     let around = [&tokens[..begin], &tokens[end..]].concat();
-    // In 晚上八点提醒我买中秋月饼, the holiday belongs to what it is about, unless the model names it.
+    // In "remind me at eight to buy Mid-Autumn mooncakes", the holiday can be part of the task.
     let about = |which: &Which| {
         matches!(which, Which::Holiday(..))
             && clock.which != Some(*which)
             && !whiches(&tokens[..begin]).contains(which)
     };
     let later = said[at + 1..].concat();
-    // 八点 alone answers a question about something that was said before.
+    // A short answer like "eight o'clock" can refer to an earlier request.
     let short = tokens
         .iter()
         .filter(|token| **token == Token::Other)
@@ -1535,7 +1535,7 @@ fn resolve_one(
     };
 
     let at_date = |base: NaiveDate| -> NaiveDateTime {
-        // 今晚两点 is after midnight, unless it is after midnight already on today.
+        // "Two tonight" rolls over to tomorrow unless it is already past midnight and before two.
         let begun = base == today && local.hour() < 6 && base.and_time(clock_time) > local;
         let date = if night_roll && !begun {
             base + Days::new(1)
@@ -1969,7 +1969,7 @@ mod tests {
             Ok(When::At(ymd(2027, 1, 6, 9, 0)))
         );
 
-        // Same week earlier day or same day already passed with explicit 这周/本周.
+        // An explicit "this week" can refer to a day or time that has already passed.
         assert!(
             exactly("这周一早上八点", wed)
                 .unwrap_err()
@@ -2371,7 +2371,7 @@ mod tests {
                 next: ymd(2026, 12, 29, 20, 0),
             })
         );
-        // Model said 每天, user said 每周一 -> user's words win.
+        // Use the user's "every Monday" even when the model returns "every day".
         assert_eq!(
             heard("每天早上八点", "每周一早上八点叫我", sun),
             Ok(When::Weekly {

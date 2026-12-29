@@ -1,4 +1,4 @@
-//! The settings of the user and their file: which cloud model answers, and how patient 老六 is.
+//! User settings and their storage, including the cloud model and how long Mr Six waits.
 //! The system keeps the API keys.
 
 mod keys;

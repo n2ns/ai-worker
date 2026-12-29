@@ -77,7 +77,7 @@ impl Notes {
         if !found.is_empty() {
             return Ok(found);
         }
-        // The index has no single characters, such as 猫.
+        // The index skips single characters, including one-character Chinese words.
         self.containing(query)
     }
 

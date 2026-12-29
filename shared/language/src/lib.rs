@@ -51,7 +51,7 @@ impl Language {
     }
 }
 
-/// Format the text of the current language: `tr!("找不到{name}", "Cannot find {name}")`.
+/// Format the active translation. Supply the Chinese format string first, then the English one.
 #[macro_export]
 macro_rules! tr {
     ($chinese:literal, $english:literal $(,)?) => {

@@ -1,4 +1,4 @@
-//! What the user wants from 老六 every time, in his own words. It comes after the built-in rules.
+//! The user's standing instructions for Mr Six follow the built-in rules.
 
 /// Where the rules of the user are.
 pub trait OwnRules: Send + Sync {

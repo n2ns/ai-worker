@@ -28,7 +28,7 @@ const RINGS: u32 = 3;
 const PAUSE: i64 = 60_000;
 /// What comes this late was missed: the computer slept, or the program did not run.
 const LATE: i64 = 60_000;
-/// How long after he has rung 知道了 belongs to it.
+/// How long an acknowledgment can still refer to the last reminder that rang.
 const ANSWER: i64 = 120_000;
 /// A clock that is wrong by less than this was not set by anybody.
 const DRIFT: i64 = 1500;
@@ -415,7 +415,7 @@ impl Book {
         if set.abs() > DRIFT {
             log::info!("the clock of the system was set by {} s", set / 1000);
             state.anchor = (now, ticks);
-            // 十分钟后 means ten minutes, whatever the clock shows then.
+            // A ten-minute delay stays ten minutes even when the system clock changes.
             for reminder in &mut state.content.reminders {
                 // What was set on another device does not depend on this clock.
                 let moved = |time: &mut i64| *time += set;

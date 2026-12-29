@@ -119,7 +119,7 @@ pub fn situation(book: &Book) -> String {
     text
 }
 
-/// Such as 明天早上八点，开会.
+/// Describe the time and subject, as in "Meeting tomorrow at 8 a.m.".
 fn describe(book: &Book, reminder: &Reminder) -> String {
     let (clock, local) = (book.clock(), book.local());
     let time = match (reminder.again, &reminder.when) {
@@ -485,15 +485,15 @@ fn reply(words: &str) -> Option<Reply> {
         "过会儿",
         "晚点儿",
     ];
-    /// What 一会儿 means.
+    /// Default snooze duration for "in a little while".
     const SOON_TIME: i64 = 5 * 60_000;
-    // 1.5小时 must not become 15小时.
+    // Keep the decimal point so 1.5 hours cannot become 15 hours.
     let text = when::bare(words).replace('啦', "了");
     let text = text.trim_end_matches(['啊', '呀', '吧', '哈', '嘛']);
     if NOTICED_BARE.contains(&text) {
         return Some(Reply::Noticed);
     }
-    // Such as 好，过五分钟再叫我一声.
+    // Strip the words around the delay in "OK, remind me again in five minutes".
     let begin = ["好的", "知道了", "好", "行", "嗯", "那", "你"];
     let end = [
         "再叫我",
@@ -528,7 +528,7 @@ fn reply(words: &str) -> Option<Reply> {
     if SOON.contains(&text.as_str()) || bare.is_some_and(|text| SOON.contains(&text)) {
         return asked.then_some(Reply::Later(SOON_TIME));
     }
-    // Only 五分钟 can be about anything.
+    // A bare duration like "five minutes" could refer to something unrelated.
     let clear = asked || bare.is_some() || text.ends_with(['后']) || text.ends_with("以后");
     when::duration(&text).filter(|_| clear).map(Reply::Later)
 }

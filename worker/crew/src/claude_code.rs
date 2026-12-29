@@ -950,7 +950,7 @@ echo "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"result\"
         assert_eq!(result.unwrap(), "Late");
         fs::remove_dir_all(directory).unwrap();
 
-        // A command can write in another encoding, here "中" in GBK. Everything around it still counts.
+        // Keep the surrounding text when a command emits a Chinese character encoded in GBK.
         let (worker, directory) = with_tools(
             "encoding",
             r#"printf '{"type":"user","message":{"content":[{"type":"tool_result","content":"a \326\320 b"}]}}\n'
