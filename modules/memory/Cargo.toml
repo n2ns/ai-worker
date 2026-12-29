@@ -1,0 +1,15 @@
+[package]
+license.workspace = true
+name = "nexus-module-memory"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+log = "0.4"
+nexus-core = { path = "../../shared/core" }
+nexus-language = { path = "../../shared/language" }
+nexus-module = { path = "../../module" }
+rusqlite = { version = "0.44", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

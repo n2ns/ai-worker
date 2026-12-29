@@ -1,0 +1,35 @@
+[package]
+license.workspace = true
+name = "nexus-worker"
+version.workspace = true
+edition.workspace = true
+
+[features]
+host-tests = []
+
+[[test]]
+name = "worker"
+required-features = ["host-tests"]
+
+[dependencies]
+aws-lc-rs = { version = "1.20", default-features = false, features = ["aws-lc-sys"] }
+base64 = "0.23"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+ctrlc = { version = "3", features = ["termination"] }
+dirs = "7"
+log = "0.4"
+nexus-core = { path = "../shared/core" }
+nexus-crew = { path = "crew" }
+nexus-language = { path = "../shared/language" }
+nexus-link = { path = "../shared/link" }
+nexus-mcp = { path = "mcp" }
+nexus-module = { path = "../module" }
+nexus-module-data = { path = "../shared/module-data" }
+nexus-modules-installed = { path = "../modules/installed" }
+nexus-parts = { path = "../shared/parts" }
+nexus-settings = { path = "../shared/settings" }
+nexus-skills = { path = "skills" }
+reqwest = { version = "0.13", features = ["blocking"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"

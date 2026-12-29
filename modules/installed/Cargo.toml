@@ -1,0 +1,11 @@
+[package]
+license.workspace = true
+name = "nexus-modules-installed"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+nexus-module = { path = "../../module" }
+nexus-module-example = { path = "../example" }
+nexus-module-memory = { path = "../memory" }
+nexus-module-reminders = { path = "../reminders" }

@@ -1,0 +1,25 @@
+[package]
+license.workspace = true
+name = "nexus-parts"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+# The same one that reqwest uses for TLS.
+aws-lc-rs = { version = "1.20", default-features = false, features = ["aws-lc-sys"] }
+base64 = "0.23"
+nexus-core = { path = "../core" }
+nexus-language = { path = "../language" }
+nexus-services = { path = "../services" }
+nexus-settings = { path = "../settings" }
+httpdate = "1"
+log = "0.4"
+reqwest = { version = "0.13", features = ["json"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "time"] }
+
+[dev-dependencies]
+aws-lc-rs = { version = "1.20", default-features = false, features = ["aws-lc-sys", "ring-io"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+webpki-root-certs = "1"

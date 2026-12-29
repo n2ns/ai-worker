@@ -1,0 +1,21 @@
+[package]
+license.workspace = true
+name = "nexus-module-data"
+version.workspace = true
+edition.workspace = true
+
+[features]
+host-tests = []
+
+[[test]]
+name = "host"
+required-features = ["host-tests"]
+
+[dependencies]
+log = "0.4"
+nexus-link = { path = "../link" }
+nexus-module = { path = "../../module" }
+serde_json = "1"
+
+[dev-dependencies]
+nexus-module-example = { path = "../../modules/example" }
