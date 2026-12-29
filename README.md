@@ -1,19 +1,27 @@
 # AI Worker
 
-AI Worker 是一个后台任务执行程序。它通过 Nexus Host 接收任务，调用模型和这台电脑上的工具，再把进度和结果交回 Host。用户在老六或其他 Nexus 客户端里派任务、回答追问和查看结果。
+English · [简体中文](README_zh.md)
 
-已有可接单的 AI 会话时，可以不装 Worker。需要一个不依赖第三方命令行客户端的执行端时，可以启用内置引擎。Worker 没有聊天窗口，命令行用于启动和管理。
+AI Worker runs tasks on your computer in the background. Send a task from Mr Six or another Nexus client. Nexus Host delivers it to AI Worker, which calls a model, uses local tools, and sends progress and results back to the client. You can answer follow-up questions in the same conversation.
 
-## 启动
+If you already have an AI session that accepts tasks, you can skip AI Worker. Its built-in engine gives you a way to run tasks without a third-party AI command-line client. AI Worker has no chat window. Use its command line to start it and manage updates.
 
-构建需要 Rust 和 Cargo，以及编译原生依赖的 C/C++ 工具链和 CMake。构建和默认测试都可以在这个仓库单独完成。接单时需要一个运行中的兼容 Nexus Host 和一个能调用工具的模型。
+## Get started
+
+You need Rust, Cargo, a C/C++ toolchain, and CMake to build AI Worker. You can build it and run the default tests from this repository alone. To run tasks, you also need a compatible Nexus Host and a model that supports tool calls.
+
+### 1. Build the worker
 
 ```sh
 cargo build --locked --release --bin nexus-worker
 ./target/release/nexus-worker version
 ```
 
-已有 Nexus 任务模型设置时，Worker 默认读取系统配置目录下的 `nexus/config.json`。要单独配置，请在仓库外创建一个文件，用 `NEXUS_CONFIG` 指向它。例如，本机运行着兼容 OpenAI Chat Completions 的模型服务时，把下方的地址和模型名换成服务实际提供的值。
+### 2. Choose a model
+
+AI Worker reads `nexus/config.json` in your system configuration directory by default. If you already configured a task model there, you can skip this step.
+
+To use a separate configuration, create a file outside the repository and point `NEXUS_CONFIG` to it. For a local server that supports the OpenAI Chat Completions API, save this example as `$HOME/.config/ai-worker/config.json`. Replace the base URL and model name with those of your server.
 
 ```json
 {
@@ -21,7 +29,7 @@ cargo build --locked --release --bin nexus-worker
   "order": ["local"],
   "providers": {
     "local": {
-      "name": "本机模型",
+      "name": "Local model",
       "base_url": "http://localhost:11434/v1",
       "model": "your-model"
     }
@@ -29,37 +37,54 @@ cargo build --locked --release --bin nexus-worker
 }
 ```
 
-以下命令假设配置已保存在用户目录下，Host 正在本机默认端口运行。
-
 ```sh
 export NEXUS_CONFIG="$HOME/.config/ai-worker/config.json"
+```
+
+A model served over HTTP on a loopback address can run without an API key. For a cloud model, configure credentials outside the repository. AI Worker reads the settings again at the start of each task.
+
+### 3. Connect to Nexus Host
+
+AI Worker can read and write files and run commands on your computer. Connect only to a trusted Host and run the worker as a regular user with the permissions needed for the task.
+
+With Nexus Host listening on its default local port, run the following command.
+
+```sh
 ./target/release/nexus-worker --host 127.0.0.1:5799 --root "$HOME/.local/state/ai-worker"
 ```
 
-- `--root` 存放连接、任务和升级状态。不同实例应使用独立的状态目录。请勿在同一个 Host 上重复启动同一身份的 Worker。
-- 在客户端的在线会话里找 **AI Worker**。为兼容现有派单规则，协议标识仍为 `mr-six:worker`。先试着让它报告当前工作目录，检查结果是否回到发起会话。
-- 内置引擎可使用本机或云端模型。本机 HTTP 回环地址可不填密钥。云端服务需要有效凭据，使用前请在仓库外配置。每个新任务都会重读设置。
-- Worker 能操作本机文件和运行命令，请只连接可信的 Host，并用有相应权限的普通账户启动。卸载时用 `--leave` 通知 Host 注销该身份。
+The `--root` directory holds connection, task, and update state. Give each instance a separate directory and avoid running two workers with the same identity on one Host.
 
-## 测试
+### 4. Send a task
+
+Find **AI Worker** in your client's online sessions. Ask it to report its current working directory and check that the answer returns to the same conversation. For compatibility with existing routing rules, its protocol ID is `mr-six:worker`.
+
+When uninstalling AI Worker, use `--leave` to unregister it from the Host.
+
+## Tests
 
 ```sh
 cargo test --locked --workspace
 NEXUS_TEST_HOST=/absolute/path/to/n2n-nexus-host cargo test --locked --workspace --features host-tests
 ```
 
-第二条命令用指定的 Host 可执行文件启动临时实例，使用独立目录和随机端口。测试覆盖双向消息、重连、派单、工具调用、取消、重启恢复和结果回传。模型接口由测试程序模拟，不需要真实账号。
+The second command starts temporary Host instances with separate data directories and dynamically assigned ports. The tests cover two-way messaging, reconnection, task dispatch, tool calls, cancellation, recovery after a restart, and result delivery. They use a mock model service and require no model account.
 
-## 单独打包和升级
+## Packaging and updates
 
-`packaging/component.sh worker-linux-x64 <版本号>` 只构建 Worker。其他目标为 `worker-linux-arm64`、`worker-windows-x64` 和 `worker-macos-arm64`。Linux 使用对应架构的机器，Windows 在 WSL 里用 cargo-xwin，macOS 在 Apple 芯片的 Mac 上构建。产物位于 Cargo 目标目录的 `installer/` 中。
+Run `packaging/component.sh worker-linux-x64 <version>` to build only AI Worker. The other targets are `worker-linux-arm64`, `worker-windows-x64`, and `worker-macos-arm64`. Build Linux packages on a machine with the matching architecture, Windows packages in WSL with cargo-xwin, and macOS packages on Apple silicon. The script writes the executable to `installer/` under Cargo's target directory.
 
-构建时设置 `NEXUS_UPDATE_URL` 才能从签名清单检查更新。`nexus-worker auto-update status --root <状态目录>` 查看状态，`check` 检查版本，`run` 执行升级，`on` 和 `off` 控制自动升级。管理命令使用与启动时相同的状态目录。
+Set `NEXUS_UPDATE_URL` at build time to enable updates from a signed manifest. Use the same state directory you passed at startup. Run `nexus-worker auto-update status --root <directory>` to show the current settings. Replace `status` with `check` to look for updates, `run` to install an update, or `on` and `off` to control automatic updates.
 
-## 代码边界
+## Repository layout
 
-源自 Nexus Next 提交 `d852fc91a9b8`。`worker/` 包含运行程序、工具和升级逻辑，`module/` 与 `modules/` 承载后台模块，`shared/` 提供所需的 Rust 库。`contract/hook.json` 和 `contract/release.json` 是连接与升级协议快照，更新时需与目标 Host 联测。
+AI Worker was extracted from Nexus Next at commit `d852fc91a9b8`.
 
-## 许可证
+- [worker/](worker/) contains the executable, tools, and updater.
+- [module/](module/) and [modules/](modules/) contain the module framework and background modules.
+- [shared/](shared/) contains the Rust libraries used by the worker.
+- [contract/hook.json](contract/hook.json) and [contract/release.json](contract/release.json) are snapshots of the connection and update protocols. Run the integration tests against the target Host when updating them.
+
+## License
 
 [Apache License 2.0](LICENSE)
