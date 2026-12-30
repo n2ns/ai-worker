@@ -2,7 +2,7 @@
 
 English · [简体中文](README_zh.md)
 
-AI Worker runs tasks on your computer in the background. Send a task from Mr Six or another Nexus client. Nexus Host delivers it to AI Worker, which calls a model, uses local tools, and sends progress and results back to the client. You can answer follow-up questions in the same conversation.
+AI Worker runs tasks on your computer in the background. Send a task from Sixer or another Nexus client. Nexus Host delivers it to AI Worker, which calls a model, uses local tools, and sends progress and results back to the client. You can answer follow-up questions in the same conversation.
 
 If you already have an AI session that accepts tasks, you can skip AI Worker. Its built-in engine gives you a way to run tasks without a third-party AI command-line client. AI Worker has no chat window. Use its command line to start it and manage updates.
 
