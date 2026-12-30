@@ -922,6 +922,9 @@ impl Job<'_> {
             Some(result)
         };
         let mut running: Vec<_> = calls.iter().map(start).enumerate().collect();
+        if running.iter().any(|(_, receiver)| receiver.is_some()) {
+            contact.tool_step(&names);
+        }
         // Each result counts as soon as it is there: the program can end while others are at work.
         while !running.is_empty() {
             for note in self.notes.iter().flat_map(|notes| notes.try_iter()) {

@@ -86,12 +86,67 @@ fn a_task_is_done_with_commands_and_files() {
     until("the worker is online", || asker.online());
 
     let id = asker.assign("Write moon in capitals.");
-    let report = asker.result(&id, "completed")["report"].clone();
+    let report = asker.result_after(&id, "completed", 5)["report"].clone();
     assert!(report.as_str().unwrap().contains("MOON"), "{report}");
     assert_eq!(fs::read_to_string(first).unwrap(), "moon\n");
     assert_eq!(fs::read_to_string(second).unwrap().trim(), "MOON");
     assert_eq!(model.requests.lock().unwrap().len(), 4);
     assert_eq!(worker.count("moon") + worker.count("MOON"), 0);
+}
+
+#[test]
+fn only_the_latest_tool_step_is_reported_after_reconnect() {
+    use std::sync::Arc;
+
+    let (host, home) = (Host::start(), Dir::new());
+    let asker = Asker::new(&host);
+    let way = crate::support::Way::to(host.address.clone());
+    let next = Arc::new(AtomicBool::new(false));
+    let finish = Arc::new(AtomicBool::new(false));
+    let (resume, end) = (next.clone(), finish.clone());
+    let model = Model::start(move |request| {
+        match results(request).len() {
+            0 => {}
+            1 => until("the link is cut", || resume.load(Ordering::SeqCst)),
+            2 => {}
+            _ => {
+                until("the latest step arrived", || end.load(Ordering::SeqCst));
+                return Answer::Text("Finished.".into());
+            }
+        }
+        Answer::Call("Glob", json!({"pattern": "private-file-pattern.*"}))
+    });
+    settings(&home, &model.url, json!({}));
+    let worker = Worker::real(&way.address, &home.0);
+    until("the worker is online", || asker.online());
+    let id = asker.assign("Look for files.");
+    let progress = |revision: u64, step: u64| {
+        until("a progress report", || {
+            let task = asker.task(&id);
+            let dispatch = &task["dispatch"];
+            if dispatch["revision"].as_u64().unwrap() < revision {
+                return false;
+            }
+            assert_eq!(dispatch["revision"], revision);
+            assert_eq!(dispatch["status"], "accepted");
+            assert_eq!(dispatch["report"], format!("第 {step} 步，正在搜索文件"));
+            true
+        });
+    };
+    progress(2, 1);
+    way.cut();
+    worker.logs("cannot reach the Host");
+    next.store(true, Ordering::SeqCst);
+    until("both offline tools finished", || {
+        model.requests.lock().unwrap().len() == 4
+    });
+    way.restore();
+    progress(3, 3);
+    finish.store(true, Ordering::SeqCst);
+    let report = asker.result_after(&id, "completed", 4);
+    assert_eq!(report["report"], "Finished.");
+    assert_eq!(asker.told(&id), 1);
+    assert_eq!(worker.count(&format!("{id} begins")), 1);
 }
 
 /// Makes `as_a_server` a server. It is an argument, because the program would leave the value of a variable
@@ -167,10 +222,10 @@ fn a_server_and_a_skill_help_with_a_task() {
     let weather = asker.assign("How is the weather?");
     let greeting = asker.assign("How do I greet?");
     assert_eq!(
-        asker.result(&weather, "completed")["report"],
+        asker.result_after(&weather, "completed", 3)["report"],
         "Snow in Oslo"
     );
-    let report = asker.result(&greeting, "completed")["report"].clone();
+    let report = asker.result_after(&greeting, "completed", 3)["report"].clone();
     assert!(report.as_str().unwrap().contains("Bow three times."));
 }
 
@@ -240,6 +295,9 @@ fn a_command_ends_with_its_task_and_with_the_worker() {
     fs::remove_file(&file).unwrap();
     let interrupted = asker.assign("Take long again.");
     let ids = numbers(&file);
+    until("the command start was reported", || {
+        asker.task(&interrupted)["dispatch"]["revision"] == 2
+    });
     let begin = Instant::now();
     worker.end();
     assert!(begin.elapsed() < Duration::from_secs(4));
@@ -248,7 +306,7 @@ fn a_command_ends_with_its_task_and_with_the_worker() {
 
     // It goes on where it was: the model sees what it has done, and the command does not run again.
     let _worker = Worker::real(&host.address, &home.0);
-    asker.result(&interrupted, "completed");
+    asker.result_after(&interrupted, "completed", 3);
     let requests = model.requests.lock().unwrap();
     let request = requests.last().unwrap();
     assert_eq!(results(request).len(), 1);
@@ -298,7 +356,7 @@ fn a_task_asks_its_owner_and_hears_what_is_added() {
     worker.logs(&format!("task {id} gets message"));
     until("both are given", || worker.count("gets message") == 2);
     OPEN.store(true, Ordering::SeqCst);
-    let report = asker.result_after(&id, "completed", 4)["report"].clone();
+    let report = asker.result_after(&id, "completed", 6)["report"].clone();
     assert_eq!(report, "用户补充：Make it large.");
 
     // Nothing is open any more.
@@ -316,6 +374,7 @@ echo '{"type":"control_request","request_id":"t","request":{"subtype":"mcp_messa
 read -r tools; read -r task; echo "$task" >>"$HOME/got"
 echo '{"type":"system","subtype":"init","permissionMode":"auto","session_id":"s1"}'
 echo '{"type":"user","isReplay":true}'
+echo '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"sample.txt"}}]}}'
 tool finish '{"done":true,"say":"It is done.","details":"Two files."}'
 read -r end
 echo '{"type":"result","subtype":"success","is_error":false,"result":"x"}'
@@ -343,7 +402,7 @@ fn claude_code_works_if_the_user_has_put_it_first() {
     until("the worker is online", || asker.online());
 
     let id = asker.assign("Tidy up.");
-    let report = asker.result(&id, "completed")["report"].clone();
+    let report = asker.result_after(&id, "completed", 3)["report"].clone();
     assert_eq!(report, "It is done.\n\nTwo files.");
     let read = |name: &str| fs::read_to_string(home.0.join(name)).unwrap();
     assert!(read("got").contains("Tidy up."));

@@ -59,6 +59,8 @@ The `--root` directory holds connection, task, and update state. Give each insta
 
 Find **AI Worker** in your client's online sessions. Ask it to report its current working directory and check that the answer returns to the same conversation. For compatibility with existing routing rules, its protocol ID is `mr-six:worker`.
 
+While a task runs, the latest tool step appears in the current dispatch report. The step number restarts with each run. Progress uses fixed descriptions and omits command arguments and model text. After a disconnect, only the latest state is sent. A question waits for your answer, and a result replaces progress.
+
 When uninstalling AI Worker, use `--leave` to unregister it from the Host.
 
 ## Tests

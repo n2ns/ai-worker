@@ -43,6 +43,8 @@ enum Happened {
     Session(SessionEvent),
     /// The present work asks this, or goes on.
     Asks(Option<String>),
+    /// A safe description of a tool step, distinct from a question or a final result.
+    Progress(String),
     /// It has taken what other sessions have written.
     Heard,
     /// The present work has ended.
@@ -242,6 +244,7 @@ fn serve(host: &str, inbox: &Receiver<Happened>, tasks: &mut Tasks) -> Result<bo
                 return Err("the session was ended at the Host".into());
             }
             Ok(Happened::Asks(question)) => tasks.asks(question),
+            Ok(Happened::Progress(text)) => tasks.progress(text),
             Ok(Happened::Heard) => tasks.heard(),
             Ok(Happened::Done(result)) => tasks.done(result),
             Ok(Happened::Update) => updating = true,

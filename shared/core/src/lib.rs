@@ -150,6 +150,9 @@ pub enum Standing {
 pub trait Contact {
     fn progress(&mut self, text: String);
 
+    /// A tool step started. Names may come from an untrusted model or server.
+    fn tool_step(&mut self, _name: &str) {}
+
     /// Shown like progress, but nothing has moved: for how long it has been quiet, for example.
     fn still(&mut self, text: String) {
         self.progress(text);

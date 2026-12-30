@@ -271,10 +271,11 @@ impl ClaudeCode {
             }
             talk.see(&message);
             watch.see(&message);
-            if let Some(text) = report(&message, &mut said) {
+            if let Some((tool, text)) = report(&message, &mut said) {
                 watch.last.clone_from(&text);
                 // The last progress is the question, as long as it waits for the user.
                 if !desk.asks() {
+                    contact.tool_step(tool);
                     contact.progress(text);
                 }
             }
@@ -775,7 +776,7 @@ fn used_up(end: u64) -> String {
 }
 
 /// Tell what it does next. `said` waits until then, because the last text is the result.
-fn report(message: &Value, said: &mut String) -> Option<String> {
+fn report<'a>(message: &'a Value, said: &mut String) -> Option<(&'a str, String)> {
     if message["type"] != "assistant" {
         return None;
     }
@@ -794,11 +795,12 @@ fn report(message: &Value, said: &mut String) -> Option<String> {
             if channel::is_own(tool) {
                 continue;
             }
-            next = Some(if text.trim().is_empty() {
+            let detail = if text.trim().is_empty() {
                 describe(tool, &block["input"])
             } else {
                 text
-            });
+            };
+            next = Some((tool, detail));
         }
     }
     next

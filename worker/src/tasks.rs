@@ -19,7 +19,7 @@ use nexus_module::{Event, Modules};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
-    collections::{HashSet, VecDeque},
+    collections::HashSet,
     fs,
     panic::{AssertUnwindSafe, catch_unwind},
     path::{Path, PathBuf},
@@ -60,8 +60,8 @@ struct Current {
     /// What the work gets from other sessions, and the IDs of all that it has got.
     added: Added,
     given: Vec<String>,
-    /// The Host does not know yet that it asks something, or goes on.
-    reports: VecDeque<(&'static str, String)>,
+    /// Keep only the latest state across a disconnect. A question supersedes progress.
+    pending: Option<(&'static str, String)>,
 }
 
 /// A finished task.
@@ -167,10 +167,11 @@ impl Tasks {
         Ok(false)
     }
 
-    /// Tell the owner what the present task asks, or that it goes on.
+    /// Report a question, a resume or real progress on the current dispatch.
     fn tell(&mut self) -> Result<(), LinkError> {
-        while let Some(current) = &mut self.current
-            && let Some((status, said)) = current.reports.front()
+        if let Some(current) = &mut self.current
+            && !current.cancel.cancelled()
+            && let Some((status, said)) = &current.pending
         {
             let id = text(&current.task["id"]);
             let dispatch = text(&current.task["dispatch"]["id"]);
@@ -197,7 +198,7 @@ impl Tasks {
                 }
                 Err(error) => return Err(error),
             }
-            current.reports.pop_front();
+            current.pending = None;
         }
         Ok(())
     }
@@ -228,12 +229,18 @@ impl Tasks {
         }
     }
 
+    pub fn progress(&mut self, text: String) {
+        if let Some(current) = &mut self.current {
+            current.pending = Some(("accepted", text));
+        }
+    }
+
     /// The present task has a question, or goes on.
     pub fn asks(&mut self, question: Option<String>) {
         let Some(current) = &mut self.current else {
             return;
         };
-        current.reports.push_back(match question {
+        current.pending = Some(match question {
             Some(question) => {
                 let how = tr!(
                     "（任务停在这里等回答。用 reply 或 send 把回答发给我，就接着做。）",
@@ -310,6 +317,7 @@ impl Tasks {
             happened: self.happened.clone(),
             last: String::new(),
             asks: false,
+            steps: 0,
             details: String::new(),
         };
         let (work, stop) = (self.work.clone(), cancel.clone());
@@ -332,7 +340,7 @@ impl Tasks {
             cancel,
             added,
             given: Vec::new(),
-            reports: VecDeque::new(),
+            pending: None,
         });
         self.give();
         if let Err(error) = thread::Builder::new().name("work".into()).spawn(run) {
@@ -351,7 +359,7 @@ impl Tasks {
 
     /// Stop the present work if the task was cancelled, has expired or went to somebody else.
     fn check(&mut self) -> Result<(), LinkError> {
-        let Some(current) = &self.current else {
+        let Some(current) = &mut self.current else {
             return Ok(());
         };
         if current.cancel.cancelled() {
@@ -364,6 +372,9 @@ impl Tasks {
             log::info!("task {id} is not wanted any more: {}", task["status"]);
             current.cancel.cancel();
             self.modules.tell(Event::Task(told(&task)));
+        } else if let Some(revision) = task["dispatch"]["revision"].as_u64() {
+            // A prior report may have reached the Host just before the connection broke.
+            current.revision = revision;
         }
         Ok(())
     }
