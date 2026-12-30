@@ -82,7 +82,7 @@ fn an_uninstalled_worker_gets_no_tasks_until_it_is_there_again() {
         status.code()
     };
     assert_eq!(leave(&host.address), Some(0));
-    let args = json!({"to": "mr-six:worker", "brief": "nobody does it"});
+    let args = json!({"to": "sixer:worker", "brief": "nobody does it"});
     let refused = asker.session.call("assign_task", args);
     assert!(
         matches!(refused, Err(LinkError::Refused { status: 410, .. })),

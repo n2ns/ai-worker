@@ -22,8 +22,8 @@ use std::{
 
 /// What the built-in worker may not do.
 const PERMISSIONS: &str = "permissions.json";
-/// The folders of the settings of this project and of mr-six, which has keys in there as well.
-const SETTINGS: [&str; 2] = ["nexus", "mr-six"];
+/// The folder of the settings, which has keys in there as well.
+const SETTINGS: &str = "nexus";
 /// How long a task waits for servers with tools that are still connecting. Later ones come while it works.
 const CONNECTING: Duration = Duration::from_secs(10);
 /// How long the programs of a task may take to end with this one.
@@ -58,8 +58,7 @@ impl Helpers {
         let servers = Servers::new(SignIns::of(&settings));
         let skills = Skills::new(vec![settings.with_file_name("skills")]);
         let beside = |name: &str| settings.with_file_name(name);
-        let usual = dirs::config_dir().into_iter();
-        let usual = usual.flat_map(|folder| SETTINGS.map(|name| folder.join(name)));
+        let usual = dirs::config_dir().map(|folder| folder.join(SETTINGS));
         let own = settings.parent().map(PathBuf::from);
         let secrets = own.into_iter().chain(usual).collect();
         let hands = Hands::new(desk.clone(), secrets, Some(beside(PERMISSIONS)));

@@ -22,9 +22,9 @@ fn sessions_see_each_other_and_exchange_messages() {
     let host = Host::start();
     let (worker, _states) = host.link(&host.relay, "worker");
     let (other, _others) = host.link(&host.relay, "other");
-    let (one, one_events) = join(&worker, "mr-six", "one");
-    let (two, two_events) = join(&worker, "mr-six", "two");
-    let (asker, asker_events) = join(&other, "mr-six", "asker");
+    let (one, one_events) = join(&worker, "sixer", "one");
+    let (two, two_events) = join(&worker, "sixer", "two");
+    let (asker, asker_events) = join(&other, "sixer", "asker");
 
     let peers = asker.call("peers", json!({})).unwrap();
     let titles: Vec<_> = peers["peers"]
@@ -61,7 +61,7 @@ fn sessions_see_each_other_and_exchange_messages() {
         .iter()
         .map(|p| &p["id"])
         .collect();
-    assert_eq!(ids, [&json!("mr-six:one")]);
+    assert_eq!(ids, [&json!("sixer:one")]);
 }
 
 #[test]
@@ -70,8 +70,8 @@ fn a_message_that_was_not_confirmed_is_handled_once() {
     let (worker, states) = host.link(&host.relay, "worker");
     let direct = host.relay.another();
     let (other, _others) = host.link(&direct, "other");
-    let (task, events) = join(&worker, "mr-six", "task");
-    let (asker, _asked) = join(&other, "mr-six", "asker");
+    let (task, events) = join(&worker, "sixer", "task");
+    let (asker, _asked) = join(&other, "sixer", "asker");
 
     let first = send(&asker, &task, "first");
     let got = wake(&events);
@@ -97,9 +97,9 @@ fn a_handled_message_does_not_come_again_after_a_restart_of_the_program() {
     let host = Host::start();
     let direct = host.relay.another();
     let (other, _others) = host.link(&direct, "other");
-    let (asker, _asked) = join(&other, "mr-six", "asker");
+    let (asker, _asked) = join(&other, "sixer", "asker");
     let (worker, states) = host.link(&host.relay, "worker");
-    let (task, events) = join(&worker, "mr-six", "task");
+    let (task, events) = join(&worker, "sixer", "task");
 
     let first = send(&asker, &task, "first");
     let got = wake(&events);
@@ -111,7 +111,7 @@ fn a_handled_message_does_not_come_again_after_a_restart_of_the_program() {
     host.relay.restore();
 
     let (worker, _states) = host.link(&host.relay, "worker");
-    let (task, events) = join(&worker, "mr-six", "task");
+    let (task, events) = join(&worker, "sixer", "task");
     quiet(&events);
     let second = send(&asker, &task, "second");
     assert_eq!(wake(&events).message_ids, [second]);
@@ -120,7 +120,7 @@ fn a_handled_message_does_not_come_again_after_a_restart_of_the_program() {
 
     // Nobody handled the second one: it comes again, and the first one still does not.
     let (worker, _states) = host.link(&host.relay, "worker");
-    let (_task, events) = join(&worker, "mr-six", "task");
+    let (_task, events) = join(&worker, "sixer", "task");
     let got = wake(&events);
     assert!(got.text.contains("second") && !got.message_ids.contains(&first));
 }
@@ -131,8 +131,8 @@ fn meeting_news_that_comes_with_a_handled_message_is_not_lost() {
     let (worker, states) = host.link(&host.relay, "worker");
     let direct = host.relay.another();
     let (other, _others) = host.link(&direct, "other");
-    let (task, events) = join(&worker, "mr-six", "task");
-    let (asker, _asked) = join(&other, "mr-six", "asker");
+    let (task, events) = join(&worker, "sixer", "task");
+    let (asker, _asked) = join(&other, "sixer", "asker");
     let started = asker.call("start_meeting", json!({"topic": "plan"}));
     let meeting = started.unwrap()["meetingId"].clone();
     task.call("join_meeting", json!({"meetingId": meeting}))
@@ -157,8 +157,8 @@ fn meeting_news_that_comes_with_a_handled_message_is_not_lost() {
 fn sessions_come_back_after_a_restart_of_the_host() {
     let mut host = Host::start();
     let (worker, states) = host.link(&host.relay, "worker");
-    let (one, one_events) = join(&worker, "mr-six", "one");
-    let (_two, two_events) = join(&worker, "mr-six", "two");
+    let (one, one_events) = join(&worker, "sixer", "one");
+    let (_two, two_events) = join(&worker, "sixer", "two");
 
     host.relay.cut();
     down(&states);
@@ -167,7 +167,7 @@ fn sessions_come_back_after_a_restart_of_the_host() {
     host.restart();
     let direct = host.relay.another();
     let (other, _others) = host.link(&direct, "other");
-    let (asker, _asked) = join(&other, "mr-six", "asker");
+    let (asker, _asked) = join(&other, "sixer", "asker");
     send(&asker, &one, "while you were away");
     host.relay.restore();
 
@@ -185,8 +185,8 @@ fn a_call_without_an_answer_fails_with_the_connection_and_is_not_sent_again() {
     let (worker, states) = host.link(&host.relay, "worker");
     let direct = host.relay.another();
     let (other, _others) = host.link(&direct, "other");
-    let (task, events) = join(&worker, "mr-six", "task");
-    let (asker, asked) = join(&other, "mr-six", "asker");
+    let (task, events) = join(&worker, "sixer", "task");
+    let (asker, asked) = join(&other, "sixer", "asker");
 
     host.relay.mute();
     thread::scope(|scope| {

@@ -351,7 +351,7 @@ fn signs_in_and_later_again_with_the_same_client() {
     assert_eq!(page.path(), "/api/accounts/authorize");
     for (name, value) in [
         ("client_id", "dynamic_agent_client"),
-        ("agent_name_hint", "Mr Six"),
+        ("agent_name_hint", "Sixer"),
         ("ext_agent_host_id", &login.host),
         ("response_type", "code"),
         ("resource", "https://api.openai.com/v1"),
@@ -581,7 +581,7 @@ fn asks_with_the_plan_and_never_with_the_key() {
         "input": [
             {"role": "developer", "content": "你是老六"},
             {"role": "user", "content": "你好"},
-            {"type": "function_call", "call_id": "call00002", "namespace": "mr_six",
+            {"type": "function_call", "call_id": "call00002", "namespace": "sixer",
                 "name": "run_task", "arguments": "{\"task\":\"read\"}"},
             {"type": "function_call_output", "call_id": "call00002", "output": "交给后台了"},
         ]})
@@ -603,7 +603,7 @@ fn calls_tools_only_after_a_complete_answer() {
             json!({"type": "response.output_item.added", "item": {"type": "function_call"}}),
             json!({"type": "response.function_call_arguments.delta", "delta": "{"}),
             json!({"type": "response.output_item.done", "item": {"type": "function_call",
-                "id": "fc_1", "call_id": "call_1", "namespace": "mr_six", "name": "run_task",
+                "id": "fc_1", "call_id": "call_1", "namespace": "sixer", "name": "run_task",
                 "arguments": "{\"task\":\"列出目录\"}", "status": "completed"}}),
         ]
     };

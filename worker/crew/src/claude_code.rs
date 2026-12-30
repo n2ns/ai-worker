@@ -50,7 +50,7 @@ pub struct ClaudeCode {
     pub program: String,
     /// Empty for the usual one. A change counts from the next task on.
     pub model: Arc<Mutex<String>>,
-    /// What the user calls Mr Six.
+    /// What the user calls Sixer.
     pub him: Name,
 }
 
@@ -1272,7 +1272,7 @@ cat >/dev/null"#,
         );
     }
 
-    /// In place of Claude Code with the tools of Mr Six: it looks for the tools, and then gets the task.
+    /// In place of Claude Code with the tools of Sixer: it looks for the tools, and then gets the task.
     #[cfg(unix)]
     const TOOLS_FIRST: &str = r#"echo "$*" >>calls
 result() { echo '{"type":"result","subtype":"success","is_error":false,"result":"'"$1"'","total_cost_usd":9,"model_usage_since_last_result":{"a":{"costUSD":0.2},"b":{"costUSD":0.3}}}'; }

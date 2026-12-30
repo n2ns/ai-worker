@@ -1,4 +1,4 @@
-//! How Claude Code reaches the user: tools of Mr Six that Claude Code calls through its own
+//! How Claude Code reaches the user: tools of Sixer that Claude Code calls through its own
 //! input and output, like those of a program that uses its SDK. So it needs neither a
 //! port nor a password. The messages are those of the MCP, each inside a `control_request`.
 

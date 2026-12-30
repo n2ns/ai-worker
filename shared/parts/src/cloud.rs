@@ -216,12 +216,12 @@ fn words(trouble: Trouble) -> String {
     let page = chatgpt::USAGE_PAGE;
     match trouble {
         Trouble::UsedUp => tr!(
-            "ChatGPT 订阅的用量到上限了，可能是订阅本身的，也可能是你给 Mr Six 设的。到 {page} 可以查看和调整。",
-            "Your ChatGPT usage limit is reached: that of your plan, or the one you set for Mr Six. Review it at {page}."
+            "ChatGPT 订阅的用量到上限了，可能是订阅本身的，也可能是你给 Sixer 设的。到 {page} 可以查看和调整。",
+            "Your ChatGPT usage limit is reached: that of your plan, or the one you set for Sixer. Review it at {page}."
         ),
         Trouble::NotEligible => tr!(
-            "这个 ChatGPT 账号或工作区现在不能让 Mr Six 使用订阅。可以换账号，或改用 API 密钥。",
-            "Mr Six can’t use the plan of this ChatGPT account or workspace. Use another account or an API key."
+            "这个 ChatGPT 账号或工作区现在不能让 Sixer 使用订阅。可以换账号，或改用 API 密钥。",
+            "Sixer can’t use the plan of this ChatGPT account or workspace. Use another account or an API key."
         ),
         Trouble::LoginRefused => tr!(
             "ChatGPT 没有接受现在的登录。如果一直这样，请到“设置 → 模型 → 当前对话”里退出后重新登录。",

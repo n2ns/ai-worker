@@ -349,7 +349,7 @@ fn a_task_asks_its_owner_and_hears_what_is_added() {
         asker.task(&id)["dispatch"]["status"] == "accepted"
     });
     let send = |text: &str| {
-        let args = json!({"to": "mr-six:worker", "text": text});
+        let args = json!({"to": "sixer:worker", "text": text});
         asker.session.call("send", args).unwrap();
     };
     send("Make it large.");

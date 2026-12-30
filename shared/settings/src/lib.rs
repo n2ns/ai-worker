@@ -1,4 +1,4 @@
-//! User settings and their storage, including the cloud model and how long Mr Six waits.
+//! User settings and their storage, including the cloud model and how long Sixer waits.
 //! The system keeps the API keys.
 
 mod keys;
@@ -164,7 +164,7 @@ pub enum Character {
 /// See [`Config::task_delay`].
 const LONGEST_DELAY: u32 = 10;
 
-pub const WORKER_ID: &str = "mr-six:worker";
+pub const WORKER_ID: &str = "sixer:worker";
 
 /// The old worker required a built-in entry and used Claude Code only ahead of it.
 fn legacy_claude(choices: &[HelperChoice]) -> bool {
@@ -591,6 +591,12 @@ impl FileConfig {
         }
         config.hub = self.hub.unwrap_or_default();
         config.helpers = self.helpers;
+        // The name of the client in the ids of the sessions was another one.
+        for it in &mut config.helpers {
+            if let Some(session) = it.id.strip_prefix("mr-six:") {
+                it.id = format!("sixer:{session}");
+            }
+        }
         config.worker_claude = self
             .worker_claude
             .unwrap_or_else(|| legacy_claude(&config.helpers));
@@ -836,7 +842,7 @@ impl Config {
     }
 
     /// The debug mode writes the conversation to the log file too and keeps the requests to the models
-    /// apart. While Mr Six is developed, that is what is needed. One that is installed is private.
+    /// apart. While Sixer is developed, that is what is needed. One that is installed is private.
     pub fn debugs(&self) -> bool {
         self.log_chat.unwrap_or_else(Self::is_test_copy)
     }
@@ -3310,16 +3316,23 @@ mod tests {
                 {"id":"a","on":true},{"id":first,"on":on},{"id":"b","on":true},{"id":last,"on":true}
             ]}).to_string());
             let disk = round_trip(&config);
-            assert_eq!(disk["helpers"][1]["id"], "mr-six:worker");
+            assert_eq!(disk["helpers"][1]["id"], "sixer:worker");
             assert_eq!(disk["helpers"][1]["on"], true);
             assert_eq!(disk["helpers"][2]["id"], "b");
             assert_eq!(disk["helpers"].as_array().unwrap().len(), 3);
             assert_eq!(disk["worker_claude"].as_bool().unwrap_or_default(), claude);
             assert_eq!(round_trip(&read(&disk.to_string())), disk);
         }
+        let renamed =
+            read(r#"{"helpers":[{"id":"a","on":true},{"id":"mr-six:worker","on":false}]}"#);
+        let helpers = round_trip(&renamed)["helpers"].clone();
+        assert_eq!(
+            helpers,
+            json!([{"id":"a","on":true},{"id":"sixer:worker","on":false}])
+        );
         let alone = read(r#"{"helpers":[{"id":"claude-code","on":true}]}"#);
         assert!(!alone.worker_claude);
-        let disabled = json!({"helpers":[{"id":"mr-six:worker","on":false}],"worker_claude":true});
+        let disabled = json!({"helpers":[{"id":"sixer:worker","on":false}],"worker_claude":true});
         assert_eq!(round_trip(&read(&disabled.to_string())), disabled);
     }
 

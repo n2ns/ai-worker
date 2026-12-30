@@ -391,7 +391,7 @@ mod others {
     }
 }
 
-/// The same on macOS. A program that is responsible for itself, and not Mr Six for it, also is for everything
+/// The same on macOS. A program that is responsible for itself, and not Sixer for it, also is for everything
 /// that it starts, whatever group that is in and whether its parent still runs. The system forgets this when
 /// the program ends, so look before that.
 #[cfg(target_os = "macos")]
@@ -585,7 +585,7 @@ mod others {
     }
 }
 
-/// Mr Six does not know how these systems tell it.
+/// Sixer does not know how these systems tell it.
 #[cfg(all(unix, not(any(target_os = "linux", target_os = "macos"))))]
 mod others {
     pub type Other = ();

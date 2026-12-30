@@ -1,5 +1,5 @@
-//! The hooks of the user: commands that run at certain moments of a task of the worker within Mr Six, in
-//! the format of Claude Code. Other programs can follow and steer the task with them, without Mr Six
+//! The hooks of the user: commands that run at certain moments of a task of the worker within Sixer, in
+//! the format of Claude Code. Other programs can follow and steer the task with them, without Sixer
 //! knowing any of these programs.
 
 use crate::shell::{self, End};

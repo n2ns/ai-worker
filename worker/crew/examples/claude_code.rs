@@ -1,4 +1,4 @@
-//! Give tasks to Claude Code as Mr Six does, one line each, and follow it in the terminal. While it works,
+//! Give tasks to Claude Code as Sixer does, one line each, and follow it in the terminal. While it works,
 //! a line is an answer or an addition, and `stop` cancels the task:
 //!
 //! `cargo run -p nexus-crew --example claude_code -- <folder> [model]`

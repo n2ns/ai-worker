@@ -1,4 +1,4 @@
-//! What the worker within Mr Six has done of a task so far, in a file for each open task, so that it can go
+//! What the worker within Sixer has done of a task so far, in a file for each open task, so that it can go
 //! on after a restart.
 
 use nexus_core::{Error, Message, Role, ToolCall};

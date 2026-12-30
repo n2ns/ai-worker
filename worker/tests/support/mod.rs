@@ -21,7 +21,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-const WORKER: &str = "mr-six:worker";
+const WORKER: &str = "sixer:worker";
 
 pub fn until(what: &str, mut done: impl FnMut() -> bool) {
     let begin = Instant::now();
@@ -386,7 +386,7 @@ impl Asker {
     pub fn new(host: &Host) -> Self {
         let link = host.link("asker");
         let (session, events) = link.session(SessionInfo {
-            client: "mr-six".into(),
+            client: "sixer".into(),
             id: "asker".into(),
             cwd: String::new(),
             title: "asker".into(),

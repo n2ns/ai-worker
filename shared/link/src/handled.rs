@@ -25,7 +25,9 @@ impl Handled {
                 .ok()
                 .and_then(|state| {
                     let keys = state["handled"].as_array()?;
-                    keys.iter().map(|k| k.as_str().map(String::from)).collect()
+                    // The name of the client in the ids of the sessions was another one.
+                    let key = |k: &Value| Some(k.as_str()?.replacen("mr-six:", "sixer:", 1));
+                    keys.iter().map(key).collect()
                 })
                 .ok_or_else(|| failed("not a state file of the link".into()))?,
             Err(e) if e.kind() == ErrorKind::NotFound => VecDeque::new(),

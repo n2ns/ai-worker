@@ -22,7 +22,7 @@ pub type Error = Box<dyn std::error::Error + Send + Sync>;
 /// in his sleep, what is in tasks, and errors that can quote such things.
 pub const SPEECH: &str = "speech";
 
-/// Log target for spoken and typed messages to Mr Six and the replies. Write these messages
+/// Log target for spoken and typed messages to Sixer and the replies. Write these messages
 /// to a file only with the user's consent.
 pub const CHAT: &str = "chat";
 
@@ -234,7 +234,7 @@ pub trait Worker: Send + Sync {
         Err("this helper gets no messages".into())
     }
 
-    /// Whether a task can start now. Mr Six only offers to run tasks when this is true.
+    /// Whether a task can start now. Sixer only offers to run tasks when this is true.
     fn ready(&self) -> bool {
         true
     }
@@ -252,7 +252,7 @@ pub struct Helper {
     /// It gets only the tasks that name it: the user has not turned it on for others, or it is busy with
     /// something of its own.
     pub named_only: bool,
-    /// It belongs to Mr Six, so he speaks of it as himself.
+    /// It belongs to Sixer, so he speaks of it as himself.
     pub himself: bool,
     /// It can also have a conversation with the user, see [`Worker::talk`], and gets
     /// messages, see [`Worker::message`].

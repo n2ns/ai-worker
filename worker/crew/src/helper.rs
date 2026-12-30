@@ -1,4 +1,4 @@
-//! The worker within Mr Six gives parts of a task to helpers: the same model with the same tools, but
+//! The worker within Sixer gives parts of a task to helpers: the same model with the same tools, but
 //! without what has been said so far. Several can work at the same time.
 
 use crate::builtin::{Guard, HELPER_STEPS, help};

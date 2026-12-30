@@ -84,7 +84,7 @@ impl Problem {
             Self::SignIn(_) => tr!("需要登录", "You need to sign in"),
             Self::NotRenewed => tr!(
                 "登录暂时没能续上，会自动再试，也可以重新登录。",
-                "Couldn’t renew the sign-in for now. Mr Six will try again, or you can sign in again."
+                "Couldn’t renew the sign-in for now. Sixer will try again, or you can sign in again."
             ),
             Self::Status(404) => tr!("这个地址上没有工具", "There are no tools at this address"),
             Self::Status(code) => tr!("对方出错了（{code}）", "The server failed ({code})"),

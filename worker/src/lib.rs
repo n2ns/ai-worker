@@ -91,7 +91,7 @@ pub fn start_log() {
 }
 
 /// Who the worker is at the Host.
-const CLIENT: &str = "mr-six";
+const CLIENT: &str = "sixer";
 const ID: &str = "worker";
 /// How long the uninstaller has to wait for a Host that is not there.
 const LEAVE: Duration = Duration::from_secs(5);

@@ -1,4 +1,4 @@
-//! How much Mr Six says and when to keep quiet.
+//! How much Sixer says and when to keep quiet.
 
 use serde::{Deserialize, Serialize};
 

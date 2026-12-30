@@ -1,4 +1,4 @@
-//! What the worker within Mr Six can do by itself: commands, files and pages of the web. The tools and
+//! What the worker within Sixer can do by itself: commands, files and pages of the web. The tools and
 //! their arguments are called as in Claude Code, so that its hooks and permissions fit.
 
 use crate::{
@@ -49,7 +49,7 @@ const PAGE_SIZE: u64 = 5 << 20;
 pub struct Hands {
     /// Where relative paths and commands begin. It is made when it is needed.
     folder: PathBuf,
-    /// The settings of Mr Six with the keys. Only the skills in there may be read.
+    /// The settings of Sixer with the keys. Only the skills in there may be read.
     secrets: Vec<PathBuf>,
     /// The file with what the user forbids. A search leaves out what is forbidden within its folder.
     permissions: Option<PathBuf>,
@@ -72,7 +72,7 @@ impl Hands {
         let path = text(arguments, name)?;
         let path = place(path, &self.folder);
         if self.is_secret(&path) {
-            return Err("这里有 Mr Six 的设置和密钥，不能看也不能改".into());
+            return Err("这里有 Sixer 的设置和密钥，不能看也不能改".into());
         }
         Ok(path)
     }
@@ -419,7 +419,7 @@ fn page(arguments: &Value, permissions: Permissions, cancel: &Cancel) -> Result<
     let client = reqwest::blocking::Client::builder()
         .timeout(PAGE)
         .redirect(reqwest::redirect::Policy::custom(follow))
-        .user_agent("Mozilla/5.0 (compatible; MrSix)")
+        .user_agent("Mozilla/5.0 (compatible; Sixer)")
         .build()?;
     // The error would show the whole address.
     let sent = client.get(url).send();

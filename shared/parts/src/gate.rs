@@ -1,4 +1,4 @@
-//! Keeps requests to one service apart while Mr Six is developed. Every request to a model passes
+//! Keeps requests to one service apart while Sixer is developed. Every request to a model passes
 //! here, and all programs on this computer that send them share the times, so that several tests at
 //! once do not add up either. After a 429, whoever pays for that request gets nothing from the service
 //! until its time is over: each ChatGPT account for itself, and all API keys together, because they
@@ -117,7 +117,7 @@ impl Times {
             Some((payer, Rest { until, refusals }))
         };
         let mut rests: BTreeMap<_, _> = rests.lines().filter_map(rest).collect();
-        // An older Mr Six has met a 429. It did not tell who paid, which mostly was a key.
+        // An older Sixer has met a 429. It did not tell who paid, which mostly was a key.
         if let Ok(refusals @ 1..) = u32::try_from(refusals) {
             let rest: &mut Rest = rests.entry(KEYS.into()).or_default();
             rest.until = rest.until.max(next);
@@ -263,7 +263,7 @@ impl Gate {
         file.lock()?;
         let mut text = String::new();
         file.read_to_string(&mut text)?;
-        // This one is apart, because an older Mr Six would drop it. The lock is for both.
+        // This one is apart, because an older Sixer would drop it. The lock is for both.
         let mut path = self.file.clone().into_os_string();
         path.push("-rests");
         let old = match std::fs::read_to_string(&path) {
@@ -272,7 +272,7 @@ impl Gate {
         };
         let mut times = Times::read(&text, &old);
         let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis() as u64;
-        // It is later if an older Mr Six has met a 429, or if the clock has been set back.
+        // It is later if an older Sixer has met a 429, or if the clock has been set back.
         let gap = self.gap().unwrap_or_default().as_millis() as u64;
         times.next = times.next.min(now + gap);
         let result = change(&mut times, now);
@@ -282,7 +282,7 @@ impl Gate {
         }
         file.rewind()?;
         file.set_len(0)?;
-        // An older Mr Six reads the 0 as how often in a row there was a 429.
+        // An older Sixer reads the 0 as how often in a row there was a 429.
         write!(file, "{} 0", times.next)?;
         Ok(result)
     }
@@ -352,7 +352,7 @@ mod tests {
     }
 
     #[test]
-    fn an_older_mr_six_neither_blocks_nor_drops_a_rest() {
+    fn an_older_sixer_neither_blocks_nor_drops_a_rest() {
         let directory = std::env::temp_dir().join(format!("nexus-older-{}", std::process::id()));
         std::fs::create_dir_all(&directory).unwrap();
         let gate = || Gate::for_test(directory.clone(), Duration::from_millis(300));

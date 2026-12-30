@@ -1,4 +1,4 @@
-//! Those who carry out the tasks of the user: the worker within Mr Six, and Claude Code
+//! Those who carry out the tasks of the user: the worker within Sixer, and Claude Code
 //! if it is on this computer.
 
 mod builtin;

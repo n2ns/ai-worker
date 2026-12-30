@@ -18,7 +18,7 @@ pub const DISCOVERY: &str = "/.well-known/openid-configuration";
 /// Only for the first time. Then the account has a client ID of its own.
 pub const NEW_CLIENT: &str = "dynamic_agent_client";
 /// How ChatGPT names this program to the user.
-pub const AGENT: &str = "Mr Six";
+pub const AGENT: &str = "Sixer";
 /// The path on this computer to which the browser returns. It must never change, only the port may.
 pub const CALLBACK: &str = "/auth/callback";
 pub const RESOURCE: &str = "https://api.openai.com/v1";
@@ -29,7 +29,7 @@ pub const PLAN_SCOPE: &str = "chatgpt.tokens.use.direct";
 /// Where the user sees and limits what this program uses.
 pub const USAGE_PAGE: &str = "https://chatgpt.com/settings/usage";
 /// The tools have to be in a namespace.
-pub const NAMESPACE: &str = "mr_six";
+pub const NAMESPACE: &str = "sixer";
 
 /// For how long the plan is left alone after its limit, unless the service says so itself. It does not
 /// tell when the limit ends, and the user can raise it at any time.

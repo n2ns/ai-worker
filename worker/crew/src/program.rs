@@ -86,7 +86,7 @@ fn find(
 pub struct Look(Arc<Mutex<Program>>);
 
 impl Look {
-    /// Keep looking until the end of Mr Six.
+    /// Keep looking until the end of Sixer.
     pub fn follow(&self) {
         let seen = self.0.clone();
         thread::spawn(move || {

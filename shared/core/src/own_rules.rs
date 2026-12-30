@@ -1,4 +1,4 @@
-//! The user's standing instructions for Mr Six follow the built-in rules.
+//! The user's standing instructions for Sixer follow the built-in rules.
 
 /// Where the rules of the user are.
 pub trait OwnRules: Send + Sync {

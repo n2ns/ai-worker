@@ -28,7 +28,7 @@ fn main() {
             }
             Status::Failed(text) => return println!("{text}"),
             Status::SignedOut(_) => {
-                return println!("it needs a sign-in, which only Mr Six can do");
+                return println!("it needs a sign-in, which only Sixer can do");
             }
             _ => thread::sleep(Duration::from_millis(50)),
         }

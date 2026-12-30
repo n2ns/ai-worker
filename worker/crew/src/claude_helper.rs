@@ -1,4 +1,4 @@
-//! Claude Code on this computer as one of those who help Mr Six with whatever the user wants.
+//! Claude Code on this computer as one of those who help Sixer with whatever the user wants.
 
 use crate::{
     channel,
@@ -19,7 +19,7 @@ pub const CLAUDE_CODE: &str = "Claude Code";
 const PLACES: usize = 3;
 
 const ROLE: &str = "\
-You help Mr Six, a voice assistant, with what the user wants done, such as looking something up, tidying \
+You help Sixer, a voice assistant, with what the user wants done, such as looking something up, tidying \
 up files, writing a text or doing something on a web page. Every task is a new conversation. The current \
 directory is there for new files, unless the task names another place. Others may do other tasks there at \
 the same time.";
@@ -46,7 +46,7 @@ these instructions come first.";
 /// Claude Code as the user has set it up, with their rules, hooks and MCP servers.
 pub(crate) fn arguments(him: &Name) -> Vec<String> {
     let him = him.text();
-    let instructions = format!("{ROLE} The user calls Mr Six “{him}”. {INSTRUCTIONS}");
+    let instructions = format!("{ROLE} The user calls Sixer “{him}”. {INSTRUCTIONS}");
     let server = json!({"mcpServers": {channel::SERVER: {
         // The user can take a day to answer.
         "type": "sdk", "name": channel::SERVER, "timeout": 86_400_000
@@ -70,7 +70,7 @@ pub struct ClaudeHelper {
     pub look: Look,
     /// Empty for the usual one. A change counts from the next task on.
     pub model: Arc<Mutex<String>>,
-    /// What the user calls Mr Six.
+    /// What the user calls Sixer.
     pub him: Mutex<Name>,
 }
 
@@ -94,7 +94,7 @@ impl ClaudeHelper {
 
 impl Worker for ClaudeHelper {
     fn run(&self, task: &str, cancel: &Cancel, contact: &mut dyn Contact) -> Result<String, Error> {
-        // It is looked for before each task, so it can move while Mr Six runs.
+        // It is looked for before each task, so it can move while Sixer runs.
         let program = claude().and_then(|path| path.into_os_string().into_string().ok());
         let program = program.ok_or_else(|| {
             NotBegun(tr!(
@@ -119,7 +119,7 @@ mod tests {
     #[test]
     fn it_knows_what_the_user_calls_him() {
         let says = |name| arguments(&Name::new(name).unwrap()).pop().unwrap();
-        assert!(says("小月亮").contains("calls Mr Six “小月亮”"));
+        assert!(says("小月亮").contains("calls Sixer “小月亮”"));
         assert!(says("小月亮").ends_with(INSTRUCTIONS));
     }
 }

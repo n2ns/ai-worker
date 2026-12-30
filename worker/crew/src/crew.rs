@@ -1,4 +1,4 @@
-//! Those on this computer who can get the tasks of the user: the worker within Mr Six, and Claude Code.
+//! Those on this computer who can get the tasks of the user: the worker within Sixer, and Claude Code.
 
 use crate::{
     builtin::Builtin,
@@ -11,7 +11,7 @@ use std::{
     sync::{Arc, OnceLock},
 };
 
-/// How many tasks the worker within Mr Six does at the same time.
+/// How many tasks the worker within Sixer does at the same time.
 const PLACES: usize = 4;
 /// How much the brain gets to know about the tools: of each service, and of each tool.
 const TOOLS: usize = 8;
@@ -24,14 +24,14 @@ pub struct Crew {
     pub claude_code: Option<Arc<ClaudeHelper>>,
 }
 
-/// The name of the worker within Mr Six. Tasks belong to a name, so it stays as it is when the user
+/// The name of the worker within Sixer. Tasks belong to a name, so it stays as it is when the user
 /// changes the language, until the next start.
 pub fn builtin_name() -> &'static str {
     static NAME: OnceLock<String> = OnceLock::new();
     NAME.get_or_init(|| tr!("内置", "Built-in"))
 }
 impl Staff for Crew {
-    /// The one within Mr Six needs nothing else to be installed, so it comes first.
+    /// The one within Sixer needs nothing else to be installed, so it comes first.
     fn helpers(&self) -> Vec<Helper> {
         let builtin = self.builtin.as_ref().and_then(|builtin| describe(builtin));
         let claude_code = self.claude_code.as_ref().and_then(|it| it.helper());
@@ -47,7 +47,7 @@ impl Staff for Crew {
     }
 }
 
-/// The worker within Mr Six. None if it has no model or nothing to work with.
+/// The worker within Sixer. None if it has no model or nothing to work with.
 fn describe(worker: &Builtin) -> Option<Helper> {
     if !worker.ready() {
         return None;
@@ -120,7 +120,7 @@ fn list(tools: &[Tool]) -> String {
     }
     parts.extend(others);
     format!(
-        "Mr Six himself, for everything that these tools can do. It works on this computer with these tools, services and skills. {}",
+        "Sixer himself, for everything that these tools can do. It works on this computer with these tools, services and skills. {}",
         parts.join(". ")
     )
 }

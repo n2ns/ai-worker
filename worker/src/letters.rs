@@ -193,7 +193,7 @@ mod tests {
     #[test]
     fn finds_the_messages_in_a_text_of_the_host() {
         let text = "[n2n-nexus] 3 new direct messages:\n\
-            --- Message 1 from a (b) @ c (mr-six:asker) at 2026-12-29 10:00 ---\n\
+            --- Message 1 from a (b) @ c (sixer:asker) at 2026-12-29 10:00 ---\n\
             This answers your message 0.\none\ntwo\n--- End of message 1 ---\n\
             Answer it with reply (messageId 1; expectsReply false for a result, true for a question).\n\
             --- Message 2 from a (claude:x) at 2026-12-29 10:01 ---\n\
@@ -209,7 +209,7 @@ mod tests {
         assert_eq!(
             within(text),
             [
-                letter("1", "mr-six:asker", "one\ntwo", true),
+                letter("1", "sixer:asker", "one\ntwo", true),
                 letter("3", "claude:x", "three", false)
             ]
         );

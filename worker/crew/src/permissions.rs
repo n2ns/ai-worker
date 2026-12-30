@@ -1,4 +1,4 @@
-//! What the worker within Mr Six may not do, or may only do, in the format of the permissions of Claude
+//! What the worker within Sixer may not do, or may only do, in the format of the permissions of Claude
 //! Code. Nobody is there who could be asked, so a tool is either used or not.
 
 use serde_json::Value;

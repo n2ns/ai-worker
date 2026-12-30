@@ -61,8 +61,8 @@ impl fmt::Display for LoginError {
                 "The ChatGPT sign-in has ended. Sign in again under Settings → Models → Current chat."
             ),
             Self::NotAllowed => tr!(
-                "已登录 ChatGPT，但还没有允许 Mr Six 使用订阅，请到“设置 → 模型 → 当前对话”里允许。",
-                "You’re signed in to ChatGPT, but Mr Six may not use your plan yet. Allow it under Settings → Models → Current chat."
+                "已登录 ChatGPT，但还没有允许 Sixer 使用订阅，请到“设置 → 模型 → 当前对话”里允许。",
+                "You’re signed in to ChatGPT, but Sixer may not use your plan yet. Allow it under Settings → Models → Current chat."
             ),
             Self::Denied => tr!(
                 "你在网页上拒绝了授权，没有登录。",
@@ -658,7 +658,7 @@ fn receive(mut stream: TcpStream, state: &str) -> Option<Back> {
 fn page(stream: &mut TcpStream, status: &str, text: &str) {
     let text = text.replace('&', "&amp;").replace('<', "&lt;");
     let body = format!(
-        "<!doctype html><meta charset=utf-8><title>Mr Six</title>\
+        "<!doctype html><meta charset=utf-8><title>Sixer</title>\
          <body style=\"font:18px system-ui;margin:20vh auto;max-width:32em;padding:0 1em\">{text}"
     );
     let _ = write!(
@@ -676,8 +676,8 @@ impl Back {
     fn reply(&mut self, result: Result<(), &LoginError>) {
         let text = match result {
             Ok(()) => tr!(
-                "登录完成，可以关掉这个页面，回到 Mr Six。",
-                "You’re signed in. Close this page and go back to Mr Six."
+                "登录完成，可以关掉这个页面，回到 Sixer。",
+                "You’re signed in. Close this page and go back to Sixer."
             ),
             Err(error) => error.to_string(),
         };

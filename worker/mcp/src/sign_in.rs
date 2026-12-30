@@ -75,12 +75,12 @@ impl Trouble {
                 "Couldn’t reach the sign-in service. Check the network, or try again later."
             ),
             Self::NotRegistered => tr!(
-                "对方没有接受 Mr Six 的登记，可能不支持这种登录。可以点“修改”，在请求头里填密钥。",
-                "The server didn’t register Mr Six, so it may not support this kind of sign-in. You can choose “Edit” and enter a key as a header."
+                "对方没有接受 Sixer 的登记，可能不支持这种登录。可以点“修改”，在请求头里填密钥。",
+                "The server didn’t register Sixer, so it may not support this kind of sign-in. You can choose “Edit” and enter a key as a header."
             ),
             Self::Unsupported(_) => tr!(
-                "Mr Six 不支持这个服务的登录方式。可以点“修改”，在请求头里填密钥。",
-                "Mr Six doesn’t support the way this server signs you in. You can choose “Edit” and enter a key as a header."
+                "Sixer 不支持这个服务的登录方式。可以点“修改”，在请求头里填密钥。",
+                "Sixer doesn’t support the way this server signs you in. You can choose “Edit” and enter a key as a header."
             ),
             Self::Broken(_) => tr!(
                 "登录没有完成，请重试。",
@@ -248,7 +248,7 @@ impl Account {
         manager.set_metadata(found.metadata);
         let scopes = manager.select_initial_scopes(&[]).await;
         let scopes: Vec<_> = scopes.iter().map(String::as_str).collect();
-        let client = manager.register_client("Mr Six", &back, &scopes).await;
+        let client = manager.register_client("Sixer", &back, &scopes).await;
         let client = client.map_err(|error| match error {
             AuthError::RegistrationFailed(why) if is_for_now(&why) => Trouble::Unreachable,
             AuthError::RegistrationFailed(_) => Trouble::NotRegistered,
@@ -283,8 +283,8 @@ impl Account {
         };
         let text = match &result {
             Ok(()) => tr!(
-                "登录完成，可以关掉这个页面，回到 Mr Six。",
-                "You’re signed in. Close this page and go back to Mr Six."
+                "登录完成，可以关掉这个页面，回到 Sixer。",
+                "You’re signed in. Close this page and go back to Sixer."
             ),
             Err(trouble) => trouble.text(),
         };
@@ -454,7 +454,7 @@ async fn target(stream: &mut TcpStream) -> Option<String> {
 async fn answer(mut stream: TcpStream, status: &'static str, text: String) {
     let text = text.replace('&', "&amp;").replace('<', "&lt;");
     let body = format!(
-        "<!doctype html><meta charset=utf-8><title>Mr Six</title>\
+        "<!doctype html><meta charset=utf-8><title>Sixer</title>\
          <body style=\"font:18px system-ui;margin:20vh auto;max-width:32em;padding:0 1em\">{text}"
     );
     let all = format!(
@@ -499,7 +499,7 @@ mod tests {
             Trouble::Unsupported("no HTTPS"),
             Trouble::Broken("discovery"),
         ] {
-            let text = trouble.text().replace("Mr Six", "");
+            let text = trouble.text().replace("Sixer", "");
             assert!(
                 !text.contains(|it: char| it.is_ascii_alphabetic()),
                 "{text}"
